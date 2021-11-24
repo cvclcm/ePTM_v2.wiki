@@ -25,6 +25,7 @@ You can either clone this repository or download the contents as a zipped folder
 6. A precompiled JAR file: If you are only planning to use the model without making changes to the source code, we strongly recommend using this JAR file. It is a stable build and will work with any DSM2 hydrodynamic model outputs so long as the configuration files are appropriately updated. It can also be used to recalibrate the model for salmonids in a different system. Of course, if you are studying a different species of fish, you would need to make changes to the source code.   
 
 **PLEASE DO NOT PUSH ANY CHANGES YOU HAVE MADE TO THE MAIN BRANCH**
+
 It is most preferable if you are an independent user to have your personal or organizational GitHub account for your project. If you are a developer and feel you can make a significant contribution to the project, please fork the repository, update your changes and create a pull request. Instructions on how to do this can be found here: [Link](https://opensource.com/article/19/7/create-pull-request-github).
 
 
