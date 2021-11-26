@@ -56,7 +56,15 @@ The guts of the model can be changed to some degree even without making changes 
 The code only allows mode 0 or 11 now. To run any of the other modes, you would have to make source code changes in *BehavedParticle* and *Particle* classes.    
 
 # Animating ePTM v2 outputs
-If you had enabled the animation output, you should have got a machine readable binary file in your outputs. The included program *readEPTMBinary.java* available here [Link](https://github.com/cvclcm/ePTM_v2/tree/main/animateEPTM), can be compiled in Eclipse and run directly from the IDE to produce a HDF5 file containing the entire Lagrangian history of each particle. You can then use your own scripts to visualize this output. To build and configure this code, follow the instructions to do the same for the ePTM v2 code here [Link](https://github.com/cvclcm/ePTM_v2/blob/main/documentation/ePTM_Eclipse_setup_02mar20.docx). **If you do decide to go this route, make sure to export the compiled package from the IDE as a runnable JAR and bundle the HDF5 library into the JAR**.
+If you had enabled the animation output, you should have got a machine readable binary file in your outputs. The included program *readEPTMBinary.java* available here [Link](https://github.com/cvclcm/ePTM_v2/tree/main/animateEPTM), can be compiled in Eclipse and run directly from the IDE to produce a HDF5 file containing the entire Lagrangian history of each particle. The structure of this HDF5 file is as follows:
+
+>FILENAME
+
+     >TIMESTEP (zero indexed)
+          
+          >Information on which channel each particle is located in and at what percentage distance from the upstream end of the channel the particle is at 
+
+You can then use your own scripts to visualize this output. To build and configure this code, follow the instructions to do the same for the ePTM v2 code here [Link](https://github.com/cvclcm/ePTM_v2/blob/main/documentation/ePTM_Eclipse_setup_02mar20.docx). **If you do decide to go this route, make sure to export the compiled package from the IDE as a runnable JAR and bundle the HDF5 library into the JAR**.
 
 ![Image](https://img.shields.io/static/v1?label=Pro&message=Tip&color=critical&style=plastic&logo=appveyor)
 
