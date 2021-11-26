@@ -29,12 +29,7 @@ The routing model out of sample validation figure in the readme file of this rep
 ## Behaviors file
 The guts of the model can be changed to some degree even without making changes to the source code by altering the modes of operation in the behaviors HDF5 file.
 
-**Checkpoints** are virtual telemetry stations that can be placed anywhere you like within your domain, and these will track the timeseries of every fish that passed them. We recommend restricting these to 25 or so for a stable run. Of course, if you enable the animation output, this will generate a very large binary file (typically about 60 MB for one-month's worth simulation with 1,000 particles tracked). Most users of the model will never need this. There is very little primary scientific information that cannot be conveyed through other, simpler means. This is more of a flash and bang thing to make beautiful animations of virtual fish zipping around in a tidal domain. To keep this repo lean and mean, we have not included any scripts for this feature in the model. Please contact us if you would like some example scripts in Matlab, our poison of choice for postprocessing.
-
-![Image](https://img.shields.io/static/v1?label=Pro&message=Tip&color=critical&style=plastic&logo=appveyor)
-
-You will need to use the *PTMAnimationOutput* class to extract human readable information from this file, followed by your own script to visualize the tracks.   
-
+**Checkpoints** are virtual telemetry stations that can be placed anywhere you like within your domain, and these will track the timeseries of every fish that passed them. We recommend restricting these to 25 or so for a stable run. Of course, if you enable the animation output, this will generate a very large binary file (typically about 60 MB for one-month's worth simulation with 1,000 particles tracked). Most users of the model will never need this. There is very little primary scientific information that cannot be conveyed through other, simpler means. This is more of a flash and bang thing to make beautiful animations of virtual fish zipping around in a tidal domain.
 
 **immortal** when set to 0 allows fish to be killed in the model. When set to 1, fish will not die, but their survival over each timestep will be compounded until the simulation ends or they exit the domain.
 
@@ -59,6 +54,17 @@ You will need to use the *PTMAnimationOutput* class to extract human readable in
 ![Image](https://img.shields.io/static/v1?label=Pro&message=Tip&color=critical&style=plastic&logo=appveyor)
 
 The code only allows mode 0 or 11 now. To run any of the other modes, you would have to make source code changes in *BehavedParticle* and *Particle* classes.    
+
+# Animating ePTM v2 outputs
+If you had enabled the animation output, you should have got a machine readable binary file in your outputs. The included program *readEPTMBinary.java* available here [Link](https://github.com/cvclcm/ePTM_v2/tree/main/animateEPTM), can be compiled in Eclipse and run directly from the IDE to produce a HDF5 file containing the entire Lagrangian history of each particle. You can then use your own scripts to visualize this output. To build and configure this code, follow the instructions to do the same for the ePTM v2 code here [Link](https://github.com/cvclcm/ePTM_v2/blob/main/documentation/ePTM_Eclipse_setup_02mar20.docx). 
+
+![Image](https://img.shields.io/static/v1?label=Pro&message=Tip&color=critical&style=plastic&logo=appveyor)
+
+Building this from the source code can give you a lot of options to customize your visuals if you are a Java expert, as you can build off of the bare-bones code we have provided. Alternately, if you are not very fluent in Java, you can save yourself a lot of heartache and use the prebuilt JAR file located here: [Link](https://github.com/cvclcm/ePTM_v2/blob/main/animateEPTM.jar). Simply open a command prompt and enter the following command:
+
+java -Xss5M -Xms512M -Xmx1024M -jar PATH_TO_JAR_FILE/animateEPTM.jar PATH_TO_FOLDER_CONTAINING_ANIMATION_BINARY_FILE BINARY_FILE_NAME
+
+**Be careful not to specify the file extension in this command**
 
 # Configuration files
 To run ePTM v2, several configuration CSV files are needed. These are packaged in the configFiles folder here: [Link](https://github.com/cvclcm/ePTM_v2/tree/main/configFiles). When you setup your own DSM2 model with a different grid, you will have to redo these files. We subsequently describe the structure of these files.
