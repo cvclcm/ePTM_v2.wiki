@@ -1,6 +1,69 @@
+# Settings
+The ePTM model has various settings that can be modified by the user. 
+
+## Configuration file
+In the ePTM configuration file, the following items can be modified. See the DSM2 manual on he PTM for specific instructions.
+
+run_start_date, run_end_date, run_start_time, run_end_time, ptm_time_step, ptm_no_animated, ptm_random_seed  
+
+![Image](https://img.shields.io/static/v1?label=Pro&message=Tip&color=critical&style=plastic&logo=appveyor)
+
+Of these *ptm_time_step*, while modifiable, is currently set at 15 minutes. This is the value that the model has been calibrated to. Note that the actual trajectory computations happen at much smaller subtimesteps. For your fish in your system, the typical mesoscopic behavior timescale may be different. Modify the timestep according to your needs.
+
+
+We recommend keeping *ptm_no_animated* to less than 2,000 for stability reasons. This is a legacy of the 32-bit Java we are currently using. To enable the model to generate a binary file which tracks entire particle histories, apply the following line of code in the *IO_FILE* section of the ePTM configuration.inp file:
+
+ptm        anim      out     TIMESTEP       $PATH_TO_ANIMATION_FILE
+
+![Image](https://img.shields.io/static/v1?label=Pro&message=Tip&color=critical&style=plastic&logo=appveyor)
+
+*ptm_random_seed* can be periodically changed when running very large scale simulations to avoid getting trapped in pseudo-random number generator cycles.
+
+
+If you are simulating things such as fish guidance structures, non-physical barriers, and other guidance architectures, you can use particle filters in your configuration file. These filters allow the model to screen fish from entering a particular region with some efficiency. See the DSM2 PTM manual on how to implement these filters.
+
+![Image](https://img.shields.io/static/v1?label=Pro&message=Tip&color=critical&style=plastic&logo=appveyor)
+
+The routing model out of sample validation figure in the readme file of this repo was made using such a particle filter for the Winter-run Chinook in 2014. 
+
+## Behaviors file
+The guts of the model can be changed to some degree even without making changes to the source code by altering the modes of operation in the behaviors HDF5 file.
+
+**Checkpoints** are virtual telemetry stations that can be placed anywhere you like within your domain, and these will track the timeseries of every fish that passed them. We recommend restricting these to 25 or so for a stable run. Of course, if you enable the animation output, this will generate a very large binary file (typically about 60 MB for one-month's worth simulation with 1,000 particles tracked). Most users of the model will never need this. There is very little primary scientific information that cannot be conveyed through other, simpler means. This is more of a flash and bang thing to make beautiful animations of virtual fish zipping around in a tidal domain. To keep this repo lean and mean, we have not included any scripts for this feature in the model. Please contact us if you would like some example scripts in Matlab, our poison of choice for postprocessing.
+
+![Image](https://img.shields.io/static/v1?label=Pro&message=Tip&color=critical&style=plastic&logo=appveyor)
+
+You will need to use the *PTMAnimationOutput* class to extract human readable information from this file, followed by your own script to visualize the tracks.   
+
+
+**immortal** when set to 0 allows fish to be killed in the model. When set to 1, fish will not die, but their survival over each timestep will be compounded until the simulation ends or they exit the domain.
+
+**nodeDecision** can be set to 0 or 4. 0 enables the "fish go with the flow" mode. In this mode, when fish come to a junction, they will get randomly pushed into a downstream channel depending on how much flow is entering that channel. This is useful when simulating passive particles, or rearing juveniles with very immature behaviors. 4 enables the "critical streakline" (Perry et al. 2014) or "bifurcating streamline" mode. In this mode, fish will go to a downstream channel depending on where they were in the cross-section of the water column relative to the position of the bifurcating streamline that separates the flow entering the downstream channels. This is a more realistic routing algorithm that gives extra weight to where the fish is, and allows fish to make routing decisions based on local sensory cues.
+
+**variableMigrationRate**. Setting this to 1 allows the model to randomly choose swimming speeds at each timestep for each fish. Setting this to 0 makes every fish at all times swim with the same speed.
+
+**swimCode**. During the development of ePTM v1, many different behavior modes were evaluated. But by the time ePTM v2 came around, we realized that mode 11 does the best job in representing real salmonids. The various possible modes are:
+0: never move (used to test particle environment queries) 
+1: passive drift (basic PTM) 
+11: swim downstream when the velocity is above a threshold, hold otherwise
+2: swim downstream all the time 
+3: swim downstream when the flow is towards the ocean (positive), otherwise drift 
+4: hold still when flow is negative, swim towards the ocean when positive 
+5: swim with the flow when tide falls, otherwise drift 
+6: swim with the flow when tide falls, otherwise hold still 
+7: swim towards higher salinity all the time (This will require you to run DSM2 QUAL as well)
+8: swim downstream during certain times (e.g., nighttime), otherwise hold 
+9: swim downstream at a constant swimming speed; with advection 
+10: swim downstream at a constant swimming speed, with "downstream" varying by channel; with advection 
+
+![Image](https://img.shields.io/static/v1?label=Pro&message=Tip&color=critical&style=plastic&logo=appveyor)
+
+The code only allows mode 0 or 11 now. To run any of the other modes, you would have to make source code changes in *BehavedParticle* and *Particle* classes.    
+
+# Configuration files
 To run ePTM v2, several configuration CSV files are needed. These are packaged in the configFiles folder here: [Link](https://github.com/cvclcm/ePTM_v2/tree/main/configFiles). When you setup your own DSM2 model with a different grid, you will have to redo these files. We subsequently describe the structure of these files.
 
-# DSM2 Grid files
+## DSM2 Grid files
 These are needed by the model to understand what the DSM2 grid looks like. To the model, the grid is not a geospatially laid out collection of regions. Rather, it is a graph specified by its connectivity matrix. 
 
 The file *channels.csv* specifies the connectivity matrix. The first column in this file specifies the link number on the system graph, or the DSM2 channel representing a reach along the river, and the next two columns specifies what nodes on the graph this channel originates from and ends at. DSM2 has two grid element referencing schemes: an *internal* number and an *external* number. The *external* number allows us as the user to associate a node or a channel to a physical region in space, while the *internal* number is the serial number that the model sees for that particular channel or node. The numbers in this file are all *internal* numbers. By convention, open water bodies are treated as channels in this file and are specified at the end serialized from 801 onwards to as many open water bodies there are. 
@@ -24,7 +87,7 @@ The files *channelsIntExt* and *nodesIntExt* specify to ePTM v2 the serial order
 
 ![Image](https://github.com/cvclcm/ePTM_v2/blob/main/SupportingMaterial/nodesIntExt.jpg)
 
-# River bends and channel junctions files
+## River bends and channel junctions files
 The file *chansOreintsBends.csv* allows ePTM v2 to incorporate river bends and the critical streakline following routing model. 
 
 A description of this model is available in the model description video here: [Link](https://github.com/cvclcm/ePTM_v2/blob/main/SupportingMaterial/Sridharan_04_09_21_BDSC_ePTMV2Description.mp4). This file contains the grid connectivity matrix using the *internal* numbering scheme in the first three columns. 
@@ -64,7 +127,7 @@ Can you work out junction 320? A couple of these will help you familiarize yours
 
 When you change grids, it can be cumbersome to manually construct this file. We recommend writing an automatic script to do this.
 
-# Disaggregating water velocities
+## Disaggregating water velocities
 As DSM2 is a 1D shallow water equation solver, and ePTM v2 is a 3D particle tracking code, we need a way to disaggregate water velocity profiles from the flows simulated by DSM2. In ePTM v2, this is achieved by specifying dimensionless lateral and vertical water velocity and mixing profiles, which can be mutiplied by the channel width, water depth and mean current to get the water velocity and turbulent diffusion coefficients at any location. These quantities are used to hydrodynamically drive behavior, as well as randomly move fish laterally and vertically.
 
 The files *latVel*, *latEps*, *latdEp*, *latd2Ep*, *VerEps*, and *VerdEp* respectively indicate dimensionless lateral velocity profile going from -1 on the left bank to +1 on the right bank, lateral turbulent diffusivity, lateral gradient of lateral turbulent diffusivity, lateral second derivative of lateral turbulent diffusivity, vertical turbulent diffusivity and vertical derivative of vertical turbulent diffusivity. The structure of this file goes from -1 to 1 in the lateral and 0 to 1 (bottom to free surface) in the vertical along rows, and 0 to 360 degrees in bend angle along the columns in increments of 5.625 degrees. The lateral profiles have been obtained from laboratory experiments conducted by Gandhi et al. (2016), and the vertical profiles are assumed to be given by a logarithmic law of the wall. Quantities for a channel with any topology can be interpolated from these tables. 
