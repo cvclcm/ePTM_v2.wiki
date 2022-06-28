@@ -28,7 +28,7 @@ You will have to provide a CSV file containing a *release regime* or a timeserie
 
 ![Image](https://img.shields.io/static/v1?label=Pro&message=Tip&color=critical&style=plastic&logo=appveyor)
 
-If you are using the model for the California Central Valley, we strongly recommend using the searchable DSM2 grid map bundled in the *modelFiles* folder to get DSM2 *external* and *internal* nodes and channel numbers. In populating the ePTMCreateInputs.R script, you will use DSM2 *internal* node numbers to populate the list of checkpoints where you would like to record particle histories, and *external* nodes where particle releases will occur. 
+If you are using the model for the California Central Valley, we strongly recommend using the searchable DSM2 grid map bundled in the *modelFiles* folder to get DSM2 *external* and *internal* nodes and channel numbers. In populating the ePTMCreateInputs.R script, you will use DSM2 *external* node numbers to populate the list of checkpoints where you would like to record particle histories, and *external* nodes where particle releases will occur. 
 
 
 Next, you will need to modify *ALL CAPS* entries in the DSM2ConfigTemplate.inp. **The single largest time sink in setting up an ePTM v2 model run is getting the directory structure represented correctly**, so please make sure every path is referenced correctly. 
