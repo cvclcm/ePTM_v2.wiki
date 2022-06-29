@@ -72,6 +72,8 @@ Building this from the source code can give you a lot of options to customize yo
 
 java -Xss5M -Xms512M -Xmx1024M -jar PATH_TO_JAR_FILE/animateEPTM.jar PATH_TO_FOLDER_CONTAINING_ANIMATION_BINARY_FILE BINARY_FILE_NAME
 
+You can also use the helper script in the Scripts folder and modify the filename and path variables.
+
 **Be careful not to specify the file extension in this command**
 
 # Configuration files
